@@ -4,7 +4,7 @@ type: task
 priority: 2
 parent: yveq
 deps: []
-owner:
+owner: yaiba1997
 ---
 
 # [Kỹ năng] Thiên Nhẫn: ngoại công Chiến Nhẫn (135, 141, 142, 361)
