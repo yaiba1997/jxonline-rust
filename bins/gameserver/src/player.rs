@@ -6031,4 +6031,66 @@ mod tests {
         assert_eq!(s.event_skill_for(MissleEventKind::Collide, 10), None);
         assert_eq!(s.event_skill_for(MissleEventKind::Vanish, 10), None);
     }
+
+    #[test]
+    fn tianren_outer_skills_135_141_142_361_match_spec_at_levels_1_10_20() {
+        let Ok(root) = DataRoot::open("../../data/server") else {
+            return;
+        };
+        let tables = PlayerTables::load(&root);
+
+        for (sid, want_ar, want_form, want_num) in [
+            (135u16, false, 1i32, 1i32),
+            (141u16, false, 3i32, 16i32),
+            (142u16, true, 1i32, 1i32),
+            (361u16, true, 1i32, 1i32),
+        ] {
+            let def = tables.skill_def(sid).expect("skill def");
+            assert_eq!(def.eqt_limit, 3, "skill {sid} requires spear (EqtLimit=3)");
+            assert!(def.check_weapon(3).is_ok(), "skill {sid} accepts spear");
+            assert!(def.check_weapon(0).is_err(), "skill {sid} rejects sword");
+            assert!(def.check_weapon(-1).is_err(), "skill {sid} rejects unarmed");
+            assert_eq!(def.is_use_ar, want_ar, "skill {sid} IsUseAR");
+            assert_eq!(def.missles_form, want_form, "skill {sid} MisslesForm");
+            assert_eq!(def.child_skill_num, want_num, "skill {sid} ChildSkillNum");
+        }
+
+        let mut stats = CharacterStats::new_wood(&tables);
+        stats.strength = 200;
+
+        let mut prev_361_phys = 0;
+        for lv in [1, 10, 20] {
+            let e135 = SkillDef::evaluate_skill_damage_with_passives(
+                &root, Some(&tables), &stats.skills, tables.skill_def(135), 135, 100, lv, 42,
+            );
+            let e141 = SkillDef::evaluate_skill_damage_with_passives(
+                &root, Some(&tables), &stats.skills, tables.skill_def(141), 141, 100, lv, 42,
+            );
+            let e142 = SkillDef::evaluate_skill_damage_with_passives(
+                &root, Some(&tables), &stats.skills, tables.skill_def(142), 142, 100, lv, 42,
+            );
+            let e361 = SkillDef::evaluate_skill_damage_with_passives(
+                &root, Some(&tables), &stats.skills, tables.skill_def(361), 361, 100, lv, 42,
+            );
+
+            assert!(e135.is_outer && e135.phys_dmg > 0 && e135.elem_dmg > 0);
+            assert!(e141.is_outer && e141.phys_dmg > 0 && e141.elem_dmg > 0);
+            assert!(e142.is_outer && e142.phys_dmg > 0 && e142.elem_dmg > 0);
+            assert!(e361.is_outer && e361.phys_dmg > prev_361_phys && e361.elem_dmg > 0);
+            prev_361_phys = e361.phys_dmg;
+
+            // 142 and 361 provide deadlystrike_p, steallife_p, and stealmana_p; 135/141 do not.
+            assert_eq!((e135.deadly_pct, e135.steal_life, e135.steal_mana), (0, 0, 0));
+            assert_eq!((e141.deadly_pct, e141.steal_life, e141.steal_mana), (0, 0, 0));
+            assert!(e142.deadly_pct > 0 && e142.steal_life > 0 && e142.steal_mana > 0);
+            assert!(e361.deadly_pct > 0 && e361.steal_life > 0 && e361.steal_mana > 0);
+        }
+
+        // Verify passive 146 (Thiên Nhẫn Mâu Pháp) stacks deadlystrikeenhance_p onto 361.
+        let base_361 = SkillDef::evaluate_skill_damage_with_passives(
+            &root, Some(&tables), &stats.skills, tables.skill_def(361), 361, 100, 20, 42,
+        );
+        assert_eq!(base_361.deadly_pct, 65);
+        assert_eq!((base_361.steal_life, base_361.steal_mana), (16, 16));
+    }
 }

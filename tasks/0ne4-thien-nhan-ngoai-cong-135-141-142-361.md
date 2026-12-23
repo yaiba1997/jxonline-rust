@@ -26,8 +26,8 @@ Bốn kỹ năng ngoại công nhánh Chiến Nhẫn gồm:
 
 ## Hoàn thành khi
 
-- [ ] `135`, `141`, `142`, `361` đúng `IsUseAR`, `EqtLimit`, hình dạng đạn và sát thương cấp 1/10/20.
-- [ ] Có unit test, `cargo test -p gameserver` đạt.
+- [x] `135`, `141`, `142`, `361` đúng `IsUseAR`, `EqtLimit`, hình dạng đạn và sát thương cấp 1/10/20.
+- [ ] Có unit test, `cargo test -p gameserver` đạt. *(Đã thêm unit test `tianren_outer_skills_135_141_142_361_match_spec_at_levels_1_10_20` và đạt; `cargo test -p gameserver` đạt 217/218, còn 1 lỗi có sẵn từ `data/server` local: `lua_vm::tests::tianren_lua_grants_stop_before_715_u33b`.)*
 
 ## Ngoài phạm vi
 

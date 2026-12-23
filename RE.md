@@ -104,7 +104,7 @@ Tài liệu chung ghi lại binary server C++ **`~/jxser_6_bachkim/server1/jx_li
 | Hàm C++ gốc | Địa chỉ | Size | Trạng thái | Ghi chú / đối chiếu Rust |
 |---|---|---|---|---|
 | `KSkill::GetMissleGenerateTime(int)` | `0x08100bd0` | 222 | ✅ Có | Đã merge qua PR #79 (`f29e1500e`) |
-| `KSkill::CanCastSkill(int, int&, int&)` | `0x08101010` | 1358 | 🟡 Một phần | Kiểm tra MP/tầm/vũ khí/cưỡi ngựa cơ bản (`listen.rs`, `player.rs`) |
+| `KSkill::CanCastSkill(int, int&, int&)` | `0x08101010` | 1358 | 🟡 Một phần | Kiểm tra MP/tầm/vũ khí (`m_nEquiptLimited`)/cưỡi ngựa cơ bản (`listen.rs`, `player.rs`; đã đối chiếu Chiến Nhẫn `135/141/142/361`) |
 | `KSkill::CastMissles(...)` | `0x081039e0` | 7667 | ✅ Có | `spawn_skill_missiles` (đã merge qua PR #79) |
 | `KSkill::OnMissleEvent(ushort, KMissle*)` | `0x081057e0` | 760 | ✅ Có | Đã merge qua PR #79 (`EventSkillLevel=-1`, bỏ `StartEvent`) |
 | `KSkill::Cast(...)` | `0x08105b70` | 576 | ✅ Có | Dispatch thi triển kỹ năng (`listen.rs`) |
